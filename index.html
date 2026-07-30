@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5" />
+  <title>What Should I Cook Today? – Pakistani Food Picker</title>
+  <meta name="description" content="Spin the wheel & discover a delicious Pakistani dish. Chicken, BBQ, Daal, Veggies, Beef & Rice – randomly picked for you." />
+  <meta property="og:title" content="What Should I Cook Today?" />
+  <meta property="og:description" content="Spin & pick a random Pakistani dish. Fun, fast & delicious." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "What Should I Cook Today?",
+    "description": "Random Pakistani food picker with a spinning wheel.",
+    "applicationCategory": "Lifestyle"
+  }
+  </script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3ede8;
+      transition: background 0.3s;
+      padding: 1rem;
+    }
+
+    body.dark {
+      background: #1b171f;
+      color: #f0ece6;
+    }
+
+    .app {
+      max-width: 820px;
+      width: 100%;
+      background: rgba(255, 247, 240, 0.25);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 3.5rem;
+      padding: 2rem 1.5rem 2.2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      position: relative;
+    }
+
+    body.dark .app {
+      background: rgba(30, 26, 36, 0.5);
+      box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      background: linear-gradient(145deg, #c94f2a, #aa3b1a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.3);
+      border: none;
+      border-radius: 60px;
+      padding: 0.4rem 1.2rem;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 1rem;
+      color: #2d1f14;
+    }
+
+    body.dark .theme-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #efe8df;
+    }
+
+    .theme-btn:hover {
+      transform: scale(1.04);
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      margin: 0.2rem auto 1.2rem;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1/1;
+    }
+
+    canvas#wheelCanvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 50%;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2), 0 0 0 4px rgba(255, 215, 150, 0.4);
+      background: #f4ede6;
+      cursor: pointer;
+    }
+
+    body.dark canvas#wheelCanvas {
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7), 0 0 0 4px #a88366;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: none;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .pointer-icon {
+      display: block;
+      font-size: 3.6rem;
+      color: #d94f2a;
+      text-shadow: 
+        0 0 25px rgba(217, 79, 42, 0.9),
+        0 0 50px rgba(217, 79, 42, 0.5),
+        0 8px 20px rgba(0, 0, 0, 0.3);
+      transform: scaleY(1.3);
+      animation: pointerPulse 2s ease-in-out infinite;
+      margin-top: -8px;
+    }
+
+    @keyframes pointerPulse {
+      0%, 100% { transform: scaleY(1.3) scale(1); }
+      50% { transform: scaleY(1.3) scale(1.1); }
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin: 0.8rem 0 1.2rem;
+    }
+
+    .spin-btn {
+      background: #d94f2a;
+      border: none;
+      color: #fff;
+      font-size: 1.9rem;
+      font-weight: 700;
+      padding: 0.9rem 3rem;
+      border-radius: 80px;
+      box-shadow: 0 12px 28px rgba(200, 70, 30, 0.4);
+      cursor: pointer;
+      transition: 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .spin-btn:active {
+      transform: scale(0.93);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.6;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    .result-card {
+      background: rgba(255, 247, 235, 0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 2.8rem;
+      padding: 1.6rem 1.2rem;
+      margin: 0.6rem 0 0.2rem;
+      border: 1px solid rgba(255, 215, 180, 0.3);
+      min-height: 100px;
+    }
+
+    body.dark .result-card {
+      background: rgba(50, 42, 48, 0.4);
+      border-color: #4f3d31;
+    }
+
+    .result-display {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .result-display .dish-emoji {
+      font-size: 3.2rem;
+    }
+
+    .result-display .category-badge {
+      background: #c2411c;
+      padding: 0.2rem 1.6rem;
+      border-radius: 60px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      display: inline-block;
+    }
+
+    .result-display .dish-name {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(145deg, #a83d1a, #d45f32);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .result-display .suggestion {
+      font-size: 0.95rem;
+      opacity: 0.8;
+      background: rgba(0,0,0,0.04);
+      padding: 0.2rem 1.2rem;
+      border-radius: 40px;
+      color: #2d1f14;
+    }
+
+    body.dark .result-display .suggestion {
+      color: #e6dace;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .action-btn {
+      background: rgba(230, 215, 195, 0.4);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.5rem 1.4rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+      color: #1f150e;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body.dark .action-btn {
+      background: rgba(80, 70, 80, 0.25);
+      color: #efe5db;
+      border-color: #5a4a3e;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 215, 180, 0.7);
+      transform: scale(1.02);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @media (max-width: 540px) {
+      .app { padding: 1.2rem 0.8rem; border-radius: 2.5rem; }
+      .header h1 { font-size: 1.5rem; }
+      .spin-btn { font-size: 1.5rem; padding: 0.7rem 1.8rem; gap: 10px; }
+      .result-display .dish-name { font-size: 1.8rem; }
+      .pointer { top: -4px; }
+      .pointer-icon { font-size: 2.8rem; margin-top: -4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="header">
+      <h1>🍽️ What Should I Cook Today?</h1>
+      <button class="theme-btn" id="themeToggle">🌓</button>
+    </div>
+
+    <div class="wheel-wrapper">
+      <canvas id="wheelCanvas" width="600" height="600"></canvas>
+      <div class="pointer" aria-hidden="true">
+        <span class="pointer-icon">▼</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="spin-btn" id="spinBtn">🎲 SPIN</button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-display" id="resultDisplay">
+        <span style="opacity:0.5; font-weight:400;">✨ Press SPIN to discover</span>
+      </div>
+      <div class="action-group hidden" id="actionGroup">
+        <button class="action-btn" id="spinAgainBtn">🔄 Spin Again</button>
+        <button class="action-btn" id="shareBtn">📤 Share</button>
+        <button class="action-btn" id="copyBtn">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <script>
+    (function() {
+      const CATEGORIES = [
+        { label: "🍗 Chicken", color: "#d97a3a" },
+        { label: "🍢 BBQ", color: "#ba4d2c" },
+        { label: "🥣 Daal", color: "#b48b4b" },
+        { label: "🥦 Vegetables", color: "#3f8f4b" },
+        { label: "🥩 Beef", color: "#b13e2a" },
+        { label: "🍚 Rice", color: "#b58a5a" }
+      ];
+
+      const DISH_MAP = {
+        "🍗 Chicken": {
+          dishes: ["Chicken Karahi", "Chicken Handi", "Chicken Tikka", "Chicken Qorma", "Chicken Pulao", "Chicken White Karahi", "Chicken Roast", "Chicken Biryani"],
+          suggestion: "Serve with naan and raita."
+        },
+        "🍢 BBQ": {
+          dishes: ["Chicken Tikka", "Seekh Kabab", "Malai Boti", "Reshmi Kabab", "Bihari Boti", "Chapli Kabab"],
+          suggestion: "Pair with mint chutney & naan."
+        },
+        "🥣 Daal": {
+          dishes: ["Daal Chana", "Daal Mash", "Daal Moong", "Mixed Daal", "Daal Fry"],
+          suggestion: "Enjoy with rice or roti."
+        },
+        "🥦 Vegetables": {
+          dishes: ["Bhindi Masala", "Karela", "Kaddu", "Aloo Gobi", "Baingan Bharta", "Mix Vegetable", "Palak", "Shimla Mirch", "Matar Aloo"],
+          suggestion: "Healthy & flavourful – pair with chapati."
+        },
+        "🥩 Beef": {
+          dishes: ["Beef Karahi", "Beef Nihari", "Beef Qorma", "Beef Haleem", "Beef Keema", "Beef Biryani"],
+          suggestion: "Best with fresh naan and salad."
+        },
+        "🍚 Rice": {
+          dishes: ["Chicken Biryani", "Beef Biryani", "Yakhni Pulao", "Vegetable Pulao", "Fried Rice"],
+          suggestion: "Aromatic rice – serve with raita."
+        }
+      };
+
+      const EMOJI_MAP = {
+        "🍗 Chicken": "🍗",
+        "🍢 BBQ": "🍢",
+        "🥣 Daal": "🥣",
+        "🥦 Vegetables": "🥦",
+        "🥩 Beef": "🥩",
+        "🍚 Rice": "🍚"
+      };
+
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const spinBtn = document.getElementById('spinBtn');
+      const resultDisplay = document.getElementById('resultDisplay');
+      const actionGroup = document.getElementById('actionGroup');
+      const spinAgainBtn = document.getElementById('spinAgainBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const themeToggle = document.getElementById('themeToggle');
+      const confettiCanvas = document.getElementById('confetti-canvas');
+
+      let currentAngle = 0;
+      let isSpinning = false;
+      const segments = CATEGORIES.length;
+      let selectedCategory = null;
+      let selectedDish = '';
+
+      function setTheme(theme) {
+        document.body.classList.toggle('dark', theme === 'dark');
+        localStorage.setItem('theme', theme);
+      }
+      setTheme(localStorage.getItem('theme') || 'light');
+      themeToggle.addEventListener('click', () => {
+        setTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+      });
+
+      function drawWheel(angleOffset = 0) {
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2;
+        const radius = Math.min(w, h) * 0.44;
+        const segAngle = (2 * Math.PI) / segments;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+
+        for (let i = 0; i < segments; i++) {
+          const start = i * segAngle + angleOffset;
+          const end = start + segAngle;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, start, end);
+          ctx.closePath();
+
+          ctx.fillStyle = CATEGORIES[i].color;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,240,0.25)';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          const mid = start + segAngle / 2;
+          const labelR = radius * 0.68;
+          const x = cx + Math.cos(mid) * labelR;
+          const y = cy + Math.sin(mid) * labelR;
+
+          const emoji = EMOJI_MAP[CATEGORIES[i].label] || '🍽️';
+          ctx.font = '42px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(0,0,0,0.2)';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = '#fff';
+          ctx.fillText(emoji, x, y - 16);
+
+          ctx.font = 'bold 18px system-ui, sans-serif';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = '#fff';
+          ctx.fillText(CATEGORIES[i].label, x, y + 26);
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.11, 0, 2 * Math.PI);
+        ctx.fillStyle = '#fcf3e6';
+        ctx.shadowColor = 'rgba(0,0,0,0.15)';
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#c29a7a';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      function getCategoryIndex(angle) {
+        const pointer = -Math.PI / 2;
+        let raw = (pointer - angle) % (2 * Math.PI);
+        while (raw < 0) raw += 2 * Math.PI;
+        return Math.floor(raw / ((2 * Math.PI) / segments)) % segments;
+      }
+
+      function spinWheel() {
+        if (isSpinning) return;
+        isSpinning = true;
+        spinBtn.disabled = true;
+        resultDisplay.innerHTML = `<span style="opacity:0.5;">🌀 Spinning...</span>`;
+        actionGroup.classList.add('hidden');
+
+        const extra = 5 + Math.random() * 4;
+        const offset = Math.random() * 2 * Math.PI;
+        const target = currentAngle + extra * 2 * Math.PI + offset;
+        const startAngle = currentAngle;
+        const duration = 3200 + Math.random() * 1200;
+        const startTime = performance.now();
+
+        let audioCtx = null;
+        let tickInterval = null;
+
+        function playTick() {
+          try {
+            if (!audioCtx) audioCtx = new AudioContext();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 1300 + Math.random() * 500;
+            osc.type = 'sine';
+            gain.gain.value = 0.045;
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.025);
+          } catch (_) {}
+        }
+
+        tickInterval = setInterval(playTick, 60 + Math.random() * 40);
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3.8);
+          const current = startAngle + (target - startAngle) * eased;
+          currentAngle = current;
+          drawWheel(current);
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            clearInterval(tickInterval);
+            currentAngle = target;
+            drawWheel(current);
+            const idx = getCategoryIndex(current);
+            const catLabel = CATEGORIES[idx].label;
+            const data = DISH_MAP[catLabel];
+            const dish = data.dishes[Math.floor(Math.random() * data.dishes.length)];
+            selectedCategory = catLabel;
+            selectedDish = dish;
+
+            try {
+              const ctx = new AudioContext();
+              [523, 659, 784].forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                gain.gain.value = 0.07;
+                osc.start(ctx.currentTime + i * 0.08);
+                osc.stop(ctx.currentTime + i * 0.08 + 0.16);
+              });
+            } catch (_) {}
+
+            const emoji = EMOJI_MAP[catLabel] || '🍽️';
+            resultDisplay.innerHTML = `
+              <div class="dish-emoji">${emoji}</div>
+              <span class="category-badge">${catLabel}</span>
+              <span class="dish-name">${dish}</span>
+              <span class="suggestion">💡 ${data.suggestion}</span>
+            `;
+            actionGroup.classList.remove('hidden');
+            spinBtn.disabled = false;
+            isSpinning = false;
+
+            const c = confettiCanvas;
+            c.width = window.innerWidth;
+            c.height = window.innerHeight;
+            const ctxC = c.getContext('2d');
+            const particles = [];
+            const colors = ['#e74c3c', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#1abc9c'];
+            for (let i = 0; i < 100; i++) {
+              particles.push({
+                x: Math.random() * c.width,
+                y: Math.random() * c.height * 0.3 - 20,
+                w: 6 + Math.random() * 10,
+                h: 4 + Math.random() * 8,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 5,
+                vy: 2 + Math.random() * 7,
+                life: 1,
+                rot: Math.random() * 6,
+                rotSpeed: (Math.random() - 0.5) * 0.12,
+              });
+            }
+            let frame = 0;
+
+            function drawConfetti() {
+              if (frame > 170) { ctxC.clearRect(0, 0, c.width, c.height); return; }
+              ctxC.clearRect(0, 0, c.width, c.height);
+              particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.04;
+                p.rot += p.rotSpeed;
+                p.life -= 0.005;
+                if (p.life <= 0) return;
+                ctxC.save();
+                ctxC.translate(p.x, p.y);
+                ctxC.rotate(p.rot);
+                ctxC.globalAlpha = p.life * 0.9;
+                ctxC.fillStyle = p.color;
+                ctxC.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctxC.restore();
+              });
+              frame++;
+              requestAnimationFrame(drawConfetti);
+            }
+            drawConfetti();
+
+            spinAgainBtn.onclick = spinWheel;
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function shareResult() {
+        if (!selectedCategory || !selectedDish) return;
+        const text = `🍽️ What Should I Cook Today?\n${selectedCategory} · ${selectedDish}`;
+        if (navigator.share) {
+          navigator.share({ title: 'What Should I Cook Today?', text }).catch(() => {});
+        } else {
+          navigator.clipboard.writeText(text).then(() => alert('✅ Copied!'));
+        }
+      }
+
+      function copyResult() {
+        if (!selectedCategory || !selectedDish) return;
+        navigator.clipboard.writeText(`${selectedCategory} · ${selectedDish}`)
+          .then(() => alert('✅ Copied!'));
+      }
+
+      spinBtn.addEventListener('click', spinWheel);
+      shareBtn.addEventListener('click', shareResult);
+      copyBtn.addEventListener('click', copyResult);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === ' ' && e.target.tagName !== 'INPUT') {
+          e.preventDefault();
+          spinWheel();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        drawWheel(currentAngle);
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      });
+
+      drawWheel(0);
+    })();
+  </script>
+</body>
+</html>
